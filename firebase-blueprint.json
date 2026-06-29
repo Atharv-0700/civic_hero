@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "App users including citizens, heroes, and admins",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user ID" },
+        "name": { "type": "string", "description": "Full name" },
+        "email": { "type": "string", "description": "Email address" },
+        "phone": { "type": "string", "description": "Phone number" },
+        "photoURL": { "type": "string", "description": "Avatar photo URL" },
+        "role": { "type": "string", "enum": ["citizen", "hero", "admin"], "description": "User access role" },
+        "bio": { "type": "string", "description": "User short bio" },
+        "skills": { "type": "array", "description": "List of skills if hero" },
+        "heroPoints": { "type": "number", "description": "Earned gamified hero points" },
+        "trustScore": { "type": "number", "description": "Average review rating from 1 to 5" },
+        "isVerified": { "type": "boolean", "description": "Whether verified by admin" },
+        "isAvailable": { "type": "boolean", "description": "Hero availability toggle" },
+        "latitude": { "type": "number", "description": "Current latitude coordinate" },
+        "longitude": { "type": "number", "description": "Current longitude coordinate" },
+        "address": { "type": "string", "description": "Human readable address" },
+        "onboardingStep": { "type": "string", "enum": ["role", "profile", "location", "complete"], "description": "Current onboarding phase" },
+        "profileComplete": { "type": "boolean", "description": "Whether user profile setup is finished" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of creation" },
+        "lastLogin": { "type": "string", "format": "date-time", "description": "Timestamp of last sign in" }
+      },
+      "required": ["uid", "name", "email", "role", "onboardingStep", "profileComplete"]
+    },
+    "Request": {
+      "title": "Request",
+      "description": "Hyperlocal help requests posted by citizens",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique request ID" },
+        "createdBy": { "type": "string", "description": "Citizen user ID who created the request" },
+        "title": { "type": "string", "description": "Short summary title of the request" },
+        "description": { "type": "string", "description": "Detailed description of help needed" },
+        "category": { "type": "string", "description": "Request category (e.g. blood_donation, medicine, etc.)" },
+        "urgency": { "type": "string", "enum": ["low", "medium", "high", "critical"], "description": "Urgency rating" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "in_progress", "completed", "cancelled"], "description": "Current state" },
+        "latitude": { "type": "number", "description": "Latitude of request location" },
+        "longitude": { "type": "number", "description": "Longitude of request location" },
+        "address": { "type": "string", "description": "Detailed physical address" },
+        "imageURL": { "type": "string", "description": "Optional image uploaded by user" },
+        "assignedHero": { "type": "string", "description": "Hero user ID if accepted" },
+        "aiAnalysis": { "type": "object", "description": "JSON object with Gemini triage result" },
+        "viewCount": { "type": "number", "description": "Number of times viewed" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last updated timestamp" },
+        "completedAt": { "type": "string", "format": "date-time", "description": "Completed timestamp" }
+      },
+      "required": ["id", "createdBy", "title", "description", "category", "urgency", "status", "latitude", "longitude", "address", "createdAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "A chat session between citizen and hero",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique session ID, format: {smallerUid}_{largerUid}_{requestId}" },
+        "requestId": { "type": "string", "description": "ID of related request" },
+        "participants": { "type": "array", "description": "Array of participant uids" },
+        "lastMessage": { "type": "string", "description": "Preview of last message sent" },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Timestamp of last message" },
+        "unreadCount": { "type": "object", "description": "Map of uid to unread message count" }
+      },
+      "required": ["id", "requestId", "participants", "lastMessage", "lastMessageAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual chat message doc",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique message ID" },
+        "chatId": { "type": "string", "description": "Parent chat ID" },
+        "senderId": { "type": "string", "description": "Sender user ID" },
+        "receiverId": { "type": "string", "description": "Receiver user ID" },
+        "message": { "type": "string", "description": "Plain text content" },
+        "imageURL": { "type": "string", "description": "Optional image message URL" },
+        "isRead": { "type": "boolean", "description": "Whether read by receiver" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Sent timestamp" }
+      },
+      "required": ["id", "chatId", "senderId", "receiverId", "message", "isRead", "timestamp"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Reviews posted by citizens for heroes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique review ID" },
+        "requestId": { "type": "string", "description": "Help request ID" },
+        "reviewerId": { "type": "string", "description": "Citizen UID" },
+        "heroId": { "type": "string", "description": "Hero UID" },
+        "rating": { "type": "number", "minimum": 1, "maximum": 5, "description": "Rating score from 1 to 5" },
+        "comment": { "type": "string", "description": "Optional feedback" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "requestId", "reviewerId", "heroId", "rating", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notifications",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique notification ID" },
+        "userId": { "type": "string", "description": "Receiver user ID" },
+        "type": { "type": "string", "enum": ["request_accepted", "request_completed", "new_message", "hero_nearby", "sos_alert"], "description": "Notification category" },
+        "title": { "type": "string", "description": "Title text" },
+        "body": { "type": "string", "description": "Body message details" },
+        "isRead": { "type": "boolean", "description": "Whether read" },
+        "relatedId": { "type": "string", "description": "Associated entity ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "userId", "type", "title", "body", "isRead", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Users of Civic Hero"
+    },
+    "/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/Request" },
+      "description": "Hyperlocal citizen help requests"
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Active chat channels between citizens and heroes"
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Individual messages in a chat channel"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Hero reviews and feedback left by citizens"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User dynamic system notifications"
+    }
+  }
+}

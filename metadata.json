@@ -1,0 +1,6 @@
+{
+  "name": "Civic Hero",
+  "description": "An AI-powered hyperlocal community assistance platform connecting citizens in need with nearby community heroes.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
