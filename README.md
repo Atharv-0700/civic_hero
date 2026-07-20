@@ -24,7 +24,7 @@ An AI-powered emergency response and mutual aid platform that transforms nearby 
 
 🚀 **Try Civic Hero Live:**
 
-https://civic-hero-iota.vercel.app/
+https://civic-hero-bdod.vercel.app/
 
 ---
 
